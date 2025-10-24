@@ -1,0 +1,354 @@
+import Image from "next/image";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { useOrder } from "../../hooks/useOrder";
+import { Button } from "@/components/ui/button";
+import {
+  ArrowLeft,
+  Utensils,
+  Beef,
+  Sandwich,
+  Cookie,
+  Coffee,
+  Plus,
+} from "lucide-react";
+import { MenuItem } from "../../types";
+
+const categories = [
+  {
+    id: "baguettes",
+    name: "Baguettes",
+    description: "Nos baguettes signature avec des ingrédients frais",
+    icon: Sandwich,
+    image: "/images/majestic/baguette/baguette-bavette-epicee.jpeg",
+    count: 8,
+    color: "bg-orange-50 border-orange-200 hover:bg-orange-100",
+    iconColor: "text-orange-600",
+  },
+  {
+    id: "burgers-maison",
+    name: "Burgers Maison",
+    description: "Burgers artisanaux avec pain brioche maison",
+    icon: Beef,
+    image: "/images/majestic/burgers-maison/le-chevre-miel-lover.jpeg",
+    count: 12,
+    color: "bg-red-50 border-red-200 hover:bg-red-100",
+    iconColor: "text-red-600",
+  },
+  {
+    id: "burger-classic",
+    name: "Burger Classic",
+    description: "Nos burgers classiques, goûteux et généreux",
+    icon: Beef,
+    image: "/images/majestic/burger-classic/menu-180.jpeg",
+    count: 6,
+    color: "bg-yellow-50 border-yellow-200 hover:bg-yellow-100",
+    iconColor: "text-yellow-600",
+  },
+  {
+    id: "creamy-gratin-club",
+    name: "Creamy Gratin Club",
+    description: "Gratins fondants et crémeux, un délice réconfortant",
+    icon: Utensils,
+    image: "/images/majestic/creamy-gratin-club/boursin-bomb-gratin.jpeg",
+    count: 10,
+    color: "bg-green-50 border-green-200 hover:bg-green-100",
+    iconColor: "text-green-600",
+  },
+  {
+    id: "sandwichs",
+    name: "Sandwichs",
+    description: "Sandwichs variés pour tous les goûts",
+    icon: Sandwich,
+    image: "/images/majestic/sandwich/menu-american-bomb.jpeg",
+    count: 15,
+    color: "bg-blue-50 border-blue-200 hover:bg-blue-100",
+    iconColor: "text-blue-600",
+  },
+  {
+    id: "saveurs-du-monde",
+    name: "Saveurs du Monde",
+    description: "Découvrez nos spécialités internationales",
+    icon: Utensils,
+    image: "/images/majestic/saveurs-du-monde/pates-italiennes.jpeg",
+    count: 4,
+    color: "bg-purple-50 border-purple-200 hover:bg-purple-100",
+    iconColor: "text-purple-600",
+  },
+  {
+    id: "desserts",
+    name: "Desserts",
+    description: "Finissez en beauté avec nos desserts maison",
+    icon: Cookie,
+    image: "/images/majestic/banner.jpeg",
+    count: 8,
+    color: "bg-pink-50 border-pink-200 hover:bg-pink-100",
+    iconColor: "text-pink-600",
+  },
+  {
+    id: "boissons",
+    name: "Boissons",
+    description: "Boissons chaudes et froides pour vous désaltérer",
+    icon: Coffee,
+    image: "/images/majestic/banner.jpeg",
+    count: 12,
+    color: "bg-indigo-50 border-indigo-200 hover:bg-indigo-100",
+    iconColor: "text-indigo-600",
+  },
+];
+
+// Example menu items for each category
+const menuItems: { [key: string]: MenuItem[] } = {
+  baguettes: [
+    {
+      id: "baguette-1",
+      name: "Baguette Bavette Épicée",
+      description: "Bavette marinée avec sauce épicée, légumes frais",
+      price: 8.5,
+      image: "/images/majestic/baguette/baguette-bavette-epicee.jpeg",
+      category: "baguettes",
+      isAvailable: true,
+      preparationTime: 15,
+      allergens: ["gluten"],
+      removableIngredients: [
+        { id: "tomato", name: "Tomates", canRemove: true },
+        { id: "onion", name: "Oignons", canRemove: true },
+      ],
+      canBeMenu: true,
+      menuPrice: 12.5,
+      includedSauces: 2,
+    },
+    {
+      id: "baguette-2",
+      name: "Baguette Kefta Signature",
+      description: "Kefta maison aux épices, légumes croquants",
+      price: 9.0,
+      image: "/images/majestic/baguette/baguette-kefta-signature.jpeg",
+      category: "baguettes",
+      isAvailable: true,
+      preparationTime: 18,
+      allergens: ["gluten"],
+      removableIngredients: [
+        { id: "lettuce", name: "Salade", canRemove: true },
+        { id: "tomato", name: "Tomates", canRemove: true },
+      ],
+      canBeMenu: true,
+      menuPrice: 13.0,
+      includedSauces: 2,
+    },
+  ],
+  "burgers-maison": [
+    {
+      id: "burger-1",
+      name: "Le Chèvre Miel Lover",
+      description: "Burger au fromage de chèvre et miel, salade, tomates",
+      price: 11.5,
+      image: "/images/majestic/burgers-maison/le-chevre-miel-lover.jpeg",
+      category: "burgers-maison",
+      isAvailable: true,
+      preparationTime: 20,
+      allergens: ["gluten", "dairy"],
+      removableIngredients: [
+        { id: "cheese", name: "Fromage de chèvre", canRemove: true },
+        { id: "lettuce", name: "Salade", canRemove: true },
+      ],
+      canBeMenu: true,
+      menuPrice: 15.5,
+      includedSauces: 1,
+    },
+  ],
+  // Add more categories as needed
+};
+
+export default function CategoryStep() {
+  const { state, setCategory, startItemConfig, previousStep } = useOrder();
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(
+    state.selectedCategory
+  );
+
+  const handleCategorySelect = (categoryId: string) => {
+    setCategory(categoryId);
+    setSelectedCategory(categoryId);
+  };
+
+  const handleBackToCategories = () => {
+    setSelectedCategory(null);
+  };
+
+  const handleItemSelect = (item: MenuItem) => {
+    // Start item configuration mode
+    const newCartItem: Partial<import("../../types").CartItem> = {
+      id: `${item.id}-${Date.now()}`,
+      menuItem: item,
+      quantity: 1,
+      isMenu: false, // Will be determined in MenuTypeStep
+      selectedSauces: [],
+      removedIngredients: [],
+      crossSellItems: [],
+      totalPrice: item.price,
+    };
+
+    startItemConfig(newCartItem);
+  };
+
+  return (
+    <div className="max-w-6xl mx-auto">
+      {/* Header */}
+      <div className="flex items-center justify-between mb-8">
+        <Button
+          variant="outline"
+          onClick={previousStep}
+          className="flex items-center space-x-2"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Retour</span>
+        </Button>
+        <div className="text-center">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            Choisissez votre catégorie
+          </h1>
+          <p className="text-lg text-gray-600">
+            Que souhaitez-vous déguster aujourd&apos;hui ?
+          </p>
+        </div>
+        <div></div> {/* Spacer for flexbox alignment */}
+      </div>
+
+      {/* Order Type Reminder */}
+      {state.orderType && (
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mb-6 p-3 bg-blue-50 rounded-lg text-center"
+        >
+          <span className="text-blue-800 font-medium">
+            Mode sélectionné: {state.orderType === "dine-in" && "Sur place"}
+            {state.orderType === "takeaway" && "À emporter"}
+            {state.orderType === "delivery" && "Livraison"}
+          </span>
+        </motion.div>
+      )}
+
+      {/* Categories Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        {categories.map((category, index) => {
+          const Icon = category.icon;
+          const isSelected = state.selectedCategory === category.id;
+
+          return (
+            <motion.div
+              key={category.id}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
+              whileHover={{ scale: 1.02, y: -2 }}
+              whileTap={{ scale: 0.98 }}
+            >
+              <Button
+                variant="outline"
+                onClick={() => handleCategorySelect(category.id)}
+                className={`
+                  w-full h-auto p-0 border-2 overflow-hidden transition-all duration-200
+                  ${
+                    isSelected
+                      ? "border-blue-500 shadow-lg ring-2 ring-blue-200"
+                      : "border-gray-200 hover:border-gray-300"
+                  }
+                `}
+              >
+                <div className="w-full">
+                  {/* Category Image */}
+                  <div className="relative h-32 bg-gray-100">
+                    <Image
+                      src={category.image}
+                      alt={category.name}
+                      width={300}
+                      height={128}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded-full px-2 py-1">
+                      <span className="text-xs font-medium text-gray-700">
+                        {category.count} plats
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Category Info */}
+                  <div className="p-4 text-left">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <div
+                        className={`
+                        w-10 h-10 rounded-full flex items-center justify-center
+                        ${
+                          isSelected
+                            ? "bg-blue-100"
+                            : category.color.split(" ")[0] + "-100"
+                        }
+                      `}
+                      >
+                        <Icon
+                          className={`
+                          w-5 h-5
+                          ${isSelected ? "text-blue-600" : category.iconColor}
+                        `}
+                        />
+                      </div>
+                      <h3
+                        className={`
+                        font-bold text-lg
+                        ${isSelected ? "text-blue-900" : "text-gray-900"}
+                      `}
+                      >
+                        {category.name}
+                      </h3>
+                    </div>
+
+                    <p
+                      className={`
+                      text-sm leading-relaxed
+                      ${isSelected ? "text-blue-700" : "text-gray-600"}
+                    `}
+                    >
+                      {category.description}
+                    </p>
+                  </div>
+                </div>
+              </Button>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Popular Categories Highlight */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.3 }}
+        className="mt-12 bg-gradient-to-r from-orange-50 to-red-50 rounded-lg p-6"
+      >
+        <h3 className="font-semibold text-gray-900 mb-3 flex items-center space-x-2">
+          <span>🔥</span>
+          <span>Nos catégories les plus populaires</span>
+        </h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+          <div className="text-center">
+            <div className="font-medium text-orange-600">Burgers Maison</div>
+            <div className="text-gray-600">95% de satisfaction</div>
+          </div>
+          <div className="text-center">
+            <div className="font-medium text-red-600">Baguettes</div>
+            <div className="text-gray-600">Spécialité maison</div>
+          </div>
+          <div className="text-center">
+            <div className="font-medium text-green-600">Gratins</div>
+            <div className="text-gray-600">Recettes uniques</div>
+          </div>
+          <div className="text-center">
+            <div className="font-medium text-blue-600">Sandwichs</div>
+            <div className="text-gray-600">Grand choix</div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
